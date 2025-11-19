@@ -18,101 +18,210 @@ struct MovieDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                // Backdrop Image
-                backdropSection
+                // Hero Image with Gradient
+                heroSection
                 
                 // Content
-                VStack(alignment: .leading, spacing: 16) {
-                    // Title and Rating
+                VStack(alignment: .leading, spacing: 24) {
+                    // Title and Quick Info
                     headerSection
                     
-                    Divider()
+                    // Stats Row
+                    statsRow
                     
                     // Overview
                     overviewSection
                 }
-                .padding()
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 40)
             }
         }
-        .navigationTitle(viewModel.movie.title)
+        .ignoresSafeArea(edges: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    viewModel.toggleFavorite()
-                } label: {
-                    Image(systemName: viewModel.isFavorite ? "heart.fill" : "heart")
-                        .foregroundColor(viewModel.isFavorite ? .red : .gray)
-                }
+                favoriteButton
             }
         }
     }
     
-    // MARK: - Backdrop Section
-    private var backdropSection: some View {
-        AsyncImage(url: viewModel.movie.backdropURL ?? viewModel.movie.posterURL) { phase in
-            switch phase {
-            case .empty:
-                Rectangle()
-                    .fill(Color.gray.opacity(0.3))
-                    .overlay {
-                        ProgressView()
-                    }
-            case .success(let image):
-                image
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-            case .failure:
-                Rectangle()
-                    .fill(Color.gray.opacity(0.3))
-                    .overlay {
-                        Image(systemName: "photo")
-                            .font(.largeTitle)
-                            .foregroundColor(.gray)
-                    }
-            @unknown default:
-                EmptyView()
+    // MARK: - Hero Section
+    private var heroSection: some View {
+        ZStack(alignment: .bottom) {
+            // Backdrop Image
+            AsyncImage(url: viewModel.movie.backdropURL ?? viewModel.movie.posterURL) { phase in
+                switch phase {
+                case .empty:
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.3))
+                        .overlay {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                case .success(let image):
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                case .failure:
+                    Rectangle()
+                        .fill(
+                            LinearGradient(
+                                colors: [.gray.opacity(0.5), .gray.opacity(0.3)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .overlay {
+                            Image(systemName: "film")
+                                .font(.system(size: 50))
+                                .foregroundStyle(.white.opacity(0.5))
+                        }
+                @unknown default:
+                    EmptyView()
+                }
             }
+            .frame(height: 300)
+            .clipped()
+            
+            // Gradient Overlay
+            LinearGradient(
+                colors: [
+                    .clear,
+                    .clear,
+                    Color(.systemBackground).opacity(0.8),
+                    Color(.systemBackground)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 300)
         }
-        .frame(height: 250)
-        .clipped()
     }
     
     // MARK: - Header Section
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(viewModel.movie.title)
                 .font(.title)
                 .fontWeight(.bold)
+                .foregroundStyle(.primary)
             
-            HStack(spacing: 16) {
-                // Year
-                Label(viewModel.movie.year, systemImage: "calendar")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+            HStack(spacing: 8) {
+                // Year Badge
+                Text(viewModel.movie.year)
+                    .font(.caption)
+                    .fontWeight(.medium)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.blue.opacity(0.15))
+                    .foregroundStyle(.blue)
+                    .clipShape(Capsule())
                 
-                // Rating
+                // Rating Badge
                 HStack(spacing: 4) {
                     Image(systemName: "star.fill")
-                        .foregroundColor(.yellow)
+                        .font(.caption2)
                     Text(viewModel.movie.formattedRating)
                         .fontWeight(.semibold)
                 }
-                .font(.subheadline)
+                .font(.caption)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.yellow.opacity(0.15))
+                .foregroundStyle(.orange)
+                .clipShape(Capsule())
             }
         }
     }
     
+    // MARK: - Stats Row
+    private var statsRow: some View {
+        HStack(spacing: 0) {
+            statItem(
+                icon: "calendar",
+                title: "Año",
+                value: viewModel.movie.year
+            )
+            
+            Divider()
+                .frame(height: 40)
+            
+            statItem(
+                icon: "star.fill",
+                title: "Rating",
+                value: viewModel.movie.formattedRating
+            )
+            
+            Divider()
+                .frame(height: 40)
+            
+            statItem(
+                icon: "film",
+                title: "Tipo",
+                value: "Película"
+            )
+        }
+        .padding(.vertical, 16)
+        .background {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemBackground))
+        }
+    }
+    
+    private func statItem(icon: String, title: String, value: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(.blue)
+            
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            
+            Text(value)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
     // MARK: - Overview Section
     private var overviewSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Sinopsis")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "text.alignleft")
+                    .foregroundStyle(.blue)
+                Text("Sinopsis")
+                    .fontWeight(.semibold)
+            }
+            .font(.headline)
             
-            Text(viewModel.movie.overview)
+            Text(viewModel.movie.overview.isEmpty ? "Sin descripción disponible." : viewModel.movie.overview)
                 .font(.body)
-                .foregroundColor(.secondary)
-                .lineSpacing(4)
+                .foregroundStyle(.secondary)
+                .lineSpacing(6)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemBackground))
+        }
+    }
+    
+    // MARK: - Favorite Button
+    private var favoriteButton: some View {
+        Button {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                viewModel.toggleFavorite()
+            }
+        } label: {
+            Image(systemName: viewModel.isFavorite ? "heart.fill" : "heart")
+                .font(.title3)
+                .foregroundStyle(viewModel.isFavorite ? .red : .gray)
+                .scaleEffect(viewModel.isFavorite ? 1.1 : 1.0)
         }
     }
 }
@@ -121,13 +230,13 @@ struct MovieDetailView: View {
     NavigationStack {
         MovieDetailView(movie: Movie(
             id: 1,
-            title: "Película de Ejemplo",
-            overview: "Esta es una descripción de ejemplo para la película que estamos mostrando. Es una historia emocionante llena de aventuras.",
+            title: "Dune: Part Two",
+            overview: "Sigue el viaje mítico de Paul Atreides mientras se une a Chani y los Fremen en una guerra de venganza contra los conspiradores que destruyeron a su familia. Al enfrentarse a una elección entre el amor de su vida y el destino del universo conocido, Paul se esfuerza por evitar un futuro terrible que solo él puede prever.",
             posterPath: nil,
             backdropPath: nil,
             voteAverage: 8.5,
-            releaseDate: "2024-01-15",
-            genreIds: [28, 12]
+            releaseDate: "2024-02-27",
+            genreIds: [878, 12]
         ))
     }
     .environmentObject(AppRouter())

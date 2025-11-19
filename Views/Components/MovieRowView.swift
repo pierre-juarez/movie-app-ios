@@ -11,83 +11,118 @@ struct MovieRowView: View {
     let movie: Movie
     
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             // Poster
-            AsyncImage(url: movie.posterURL) { phase in
-                switch phase {
-                case .empty:
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.3))
-                        .overlay {
-                            ProgressView()
-                        }
-                case .success(let image):
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                case .failure:
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.3))
-                        .overlay {
-                            Image(systemName: "photo")
-                                .foregroundColor(.gray)
-                        }
-                @unknown default:
-                    EmptyView()
-                }
-            }
-            .frame(width: 80, height: 120)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            posterImage
             
             // Info
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
+                // Title
                 Text(movie.title)
                     .font(.headline)
+                    .fontWeight(.semibold)
                     .lineLimit(2)
+                    .foregroundStyle(.primary)
                 
-                Text(movie.year)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                
-                HStack(spacing: 4) {
-                    Image(systemName: "star.fill")
-                        .foregroundColor(.yellow)
+                // Year and Rating
+                HStack(spacing: 12) {
+                    // Year
+                    Label(movie.year, systemImage: "calendar")
                         .font(.caption)
+                        .foregroundStyle(.secondary)
                     
-                    Text(movie.formattedRating)
-                        .font(.caption)
-                        .fontWeight(.semibold)
+                    // Rating
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(.yellow)
+                        Text(movie.formattedRating)
+                            .fontWeight(.semibold)
+                    }
+                    .font(.caption)
                 }
                 
+                // Overview
                 Text(movie.overview)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(2)
+                    .padding(.top, 2)
             }
             
-            Spacer()
+            Spacer(minLength: 0)
             
+            // Chevron
             Image(systemName: "chevron.right")
-                .foregroundColor(.secondary)
                 .font(.caption)
+                .fontWeight(.semibold)
+                .foregroundStyle(.tertiary)
         }
-        .padding()
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 4)
+        }
+        .contentShape(Rectangle())
+    }
+    
+    // MARK: - Poster Image
+    private var posterImage: some View {
+        AsyncImage(url: movie.posterURL) { phase in
+            switch phase {
+            case .empty:
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.gray.opacity(0.2))
+                    .overlay {
+                        ProgressView()
+                            .tint(.gray)
+                    }
+            case .success(let image):
+                image
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .transition(.opacity)
+            case .failure:
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.gray.opacity(0.2))
+                    .overlay {
+                        Image(systemName: "photo")
+                            .font(.title2)
+                            .foregroundStyle(.gray)
+                    }
+            @unknown default:
+                EmptyView()
+            }
+        }
+        .frame(width: 85, height: 125)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
 #Preview {
-    MovieRowView(movie: Movie(
-        id: 1,
-        title: "Película de Ejemplo",
-        overview: "Esta es una descripción de ejemplo para la película que estamos mostrando.",
-        posterPath: nil,
-        backdropPath: nil,
-        voteAverage: 8.5,
-        releaseDate: "2024-01-15",
-        genreIds: [28, 12]
-    ))
+    VStack {
+        MovieRowView(movie: Movie(
+            id: 1,
+            title: "Película de Ejemplo con Título Largo",
+            overview: "Esta es una descripción de ejemplo para la película que estamos mostrando en la interfaz de usuario.",
+            posterPath: nil,
+            backdropPath: nil,
+            voteAverage: 8.5,
+            releaseDate: "2024-01-15",
+            genreIds: [28, 12]
+        ))
+        
+        MovieRowView(movie: Movie(
+            id: 2,
+            title: "Otra Película",
+            overview: "Descripción corta.",
+            posterPath: nil,
+            backdropPath: nil,
+            voteAverage: 7.2,
+            releaseDate: "2023-06-20",
+            genreIds: [35]
+        ))
+    }
     .padding()
+    .background(Color(.systemGray6))
 }
